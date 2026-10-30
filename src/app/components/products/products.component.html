@@ -301,15 +301,24 @@
                     [(ngModel)]="reviewForm.body"></textarea>
             </div>
 
-            <!-- Review Image URL -->
+            <!-- Review Image -->
             <div class="mb-3">
-                <label class="form-label" style="font-size:12px;font-weight:600;color:#374151">Review Image URL <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
-                <input type="text" class="form-control form-control-sm" placeholder="https://..."
-                    [(ngModel)]="reviewForm.reviewImage" />
+                <label class="form-label" style="font-size:12px;font-weight:600;color:#374151">Review Image <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button type="button" class="site-btn grey-color" style="padding:6px 14px;font-size:12px" (click)="uploadReviewImage()">
+                        <i class="fa-light fa-image me-1"></i> Upload image
+                    </button>
+                    <button *ngIf="reviewForm.reviewImage" type="button" class="site-btn grey-color" style="padding:6px 12px;font-size:12px" (click)="reviewForm.reviewImage = ''">
+                        Remove
+                    </button>
+                </div>
                 <div *ngIf="reviewForm.reviewImage" class="mt-2">
-                    <img [src]="reviewForm.reviewImage" style="height:56px;width:56px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb"
+                    <img [src]="reviewForm.reviewImage" alt="Review"
+                        style="height:72px;width:72px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb"
                         onerror="this.style.display='none'" />
                 </div>
+                <input type="text" class="form-control form-control-sm mt-2" placeholder="or paste image URL"
+                    [(ngModel)]="reviewForm.reviewImage" />
             </div>
 
             <!-- Buttons -->

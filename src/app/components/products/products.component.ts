@@ -236,6 +236,11 @@ export class ProductsComponent implements OnInit {
         this.reviewForm = this.emptyForm();
     }
 
+    async uploadReviewImage() {
+        const result = await this.sharedservice.UploadFile('reviews', null, 'image');
+        if (result?.url) this.reviewForm.reviewImage = result.url;
+    }
+
     saveReview() {
         if (!this.reviewForm.reviewerName?.trim()) {
             this.sharedservice.showAlert(2, 'Customer name is required');
