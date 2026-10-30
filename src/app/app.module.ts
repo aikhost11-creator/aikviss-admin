@@ -54,6 +54,8 @@ import { AboutUsComponent } from './components/about-us/about-us.component';
 import { LegalPagesComponent } from './components/legal-pages/legal-pages.component';
 import { UnsyncOrdersComponent } from './components/unsync-orders/unsync-orders.component';
 import { DeleteOrdersComponent } from './components/delete-orders/delete-orders.component';
+import { BlockedNumbersComponent } from './components/blocked-numbers/blocked-numbers.component';
+import { AllowedPincodesComponent } from './components/allowed-pincodes/allowed-pincodes.component';
 
 export function initAppConfig(cfg: ConfigService) {
   return () => cfg.load();
@@ -101,6 +103,8 @@ export function initAppConfig(cfg: ConfigService) {
     LegalPagesComponent,
     UnsyncOrdersComponent,
     DeleteOrdersComponent,
+    BlockedNumbersComponent,
+    AllowedPincodesComponent,
   ],
   imports: [
     CommonModule,

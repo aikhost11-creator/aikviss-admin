@@ -115,6 +115,21 @@ export function rebuildUrlConstant() {
       getBySlug: environment.APIUrl + 'legal/get/',
       upsert:  environment.APIUrl + 'legal/upsert',
     },
+    AllowedPincodeAPI: {
+      getAll: environment.APIUrl + 'allowed-pincodes/getAll',
+      create: environment.APIUrl + 'allowed-pincodes/create',
+      update: environment.APIUrl + 'allowed-pincodes/update/',
+      delete: environment.APIUrl + 'allowed-pincodes/delete/',
+      uploadCsv: environment.APIUrl + 'allowed-pincodes/uploadCsv',
+      settings: environment.APIUrl + 'allowed-pincodes/settings',
+    },
+    BlockedMobileAPI: {
+      getAll: environment.APIUrl + 'blocked-mobiles/getAll',
+      create: environment.APIUrl + 'blocked-mobiles/create',
+      update: environment.APIUrl + 'blocked-mobiles/update/',
+      delete: environment.APIUrl + 'blocked-mobiles/delete/',
+      uploadCsv: environment.APIUrl + 'blocked-mobiles/uploadCsv',
+    },
     PromoBannerAPI: {
       getAll:        environment.APIUrl + 'promo-banner/getAll',
       upsert:        environment.APIUrl + 'promo-banner/upsert/',

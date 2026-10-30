@@ -1,0 +1,109 @@
+<app-breadcrumb [pageName]="'Blocked Numbers'" [icon]="'ban'" />
+
+<div class="blk-page">
+    <div class="blk-note">
+        <div class="blk-note-icon"><i class="fa-light fa-ban"></i></div>
+        <div>
+            <div class="blk-note-title">These numbers cannot place an order</div>
+            <div class="blk-note-text">
+                An order is also stopped if that mobile already has an order on this shop.
+                Add a number here, edit it, or upload a CSV. Old numbers stay in the list until you delete them.
+                CSV upload only adds numbers. It does not remove the ones already saved.
+            </div>
+        </div>
+    </div>
+
+    <div class="blk-card">
+        <div class="blk-card-title">{{ editingId ? 'Edit number' : 'Add one number' }}</div>
+        <div class="blk-form">
+            <div class="blk-field">
+                <label>Mobile number</label>
+                <input class="form-control" maxlength="15" placeholder="10-digit mobile"
+                    [(ngModel)]="form.mobile" />
+            </div>
+            <div class="blk-field blk-grow">
+                <label>Note (optional)</label>
+                <input class="form-control" maxlength="255" placeholder="Why this number is blocked"
+                    [(ngModel)]="form.note" />
+            </div>
+            <div class="blk-field blk-actions">
+                <label>&nbsp;</label>
+                <div class="blk-btn-row">
+                    <button class="site-btn primary-color" type="button" (click)="save()" [disabled]="saving">
+                        <div class="site-btn-icon"><span><i class="fa-light" [class.fa-pen]="editingId" [class.fa-plus]="!editingId"></i></span></div>
+                        {{ saving ? 'Saving...' : (editingId ? 'Update' : 'Block number') }}
+                    </button>
+                    <button *ngIf="editingId" class="site-btn grey-color" type="button" (click)="cancelEdit()">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="blk-card">
+        <div class="blk-card-head">
+            <div class="blk-card-title">Upload CSV</div>
+            <button class="blk-link" type="button" (click)="downloadSample()">Download sample</button>
+        </div>
+        <div class="blk-note-text" style="margin-bottom:12px">
+            One mobile per line, or a column named <code>mobile</code>. Extra columns are ignored.
+        </div>
+        <input #csvInput type="file" accept=".csv,text/csv" hidden (change)="onCsv($event)" />
+        <button class="site-btn grey-color" type="button" (click)="pickCsv()" [disabled]="uploading">
+            <div class="site-btn-icon"><span><i class="fa-light fa-file-csv"></i></span></div>
+            {{ uploading ? 'Uploading...' : 'Upload CSV' }}
+        </button>
+    </div>
+
+    <div class="blk-card">
+        <div class="blk-card-head">
+            <div class="blk-card-title">Blocked list <span class="blk-count">{{ totalCount }}</span></div>
+            <div class="blk-search">
+                <input class="form-control" placeholder="Search mobile" [(ngModel)]="searchTxt" (keyup.enter)="search()" />
+                <button class="site-btn primary-color" type="button" (click)="search()">Search</button>
+                <button class="site-btn grey-color" type="button" (click)="clearSearch()" *ngIf="searchTxt">Clear</button>
+            </div>
+        </div>
+
+        <div class="blk-empty" *ngIf="!loading && rows.length === 0">No blocked numbers yet.</div>
+
+        <div class="blk-table-wrap" *ngIf="rows.length">
+            <table class="blk-table">
+                <thead>
+                    <tr>
+                        <th>Mobile</th>
+                        <th>Note</th>
+                        <th>How added</th>
+                        <th>Added</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let row of rows">
+                        <td class="blk-mobile">{{ row.mobile }}</td>
+                        <td>{{ row.note || '—' }}</td>
+                        <td><span class="blk-tag">{{ row.source }}</span></td>
+                        <td>{{ row.created_at | date:'dd MMM yyyy, h:mm a' }}</td>
+                        <td class="blk-row-actions">
+                            <button type="button" class="blk-icon" title="Edit" (click)="startEdit(row)">
+                                <i class="fa-light fa-pen"></i>
+                            </button>
+                            <button type="button" class="blk-icon danger" title="Delete" (click)="remove(row)">
+                                <i class="fa-light fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="blk-pager" *ngIf="totalCount > limit">
+            <span>Showing {{ fromRow }}–{{ toRow }} of {{ totalCount }}</span>
+            <div class="blk-btn-row">
+                <button class="site-btn grey-color" type="button" (click)="prev()" [disabled]="page <= 1">Previous</button>
+                <button class="site-btn grey-color" type="button" (click)="next()" [disabled]="page * limit >= totalCount">Next</button>
+            </div>
+        </div>
+    </div>
+</div>

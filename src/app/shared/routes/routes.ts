@@ -15,6 +15,8 @@ import { AbandonCheckoutsComponent } from "../../components/abandon-checkouts/ab
 import { LegalPagesComponent } from "../../components/legal-pages/legal-pages.component";
 import { UnsyncOrdersComponent } from "../../components/unsync-orders/unsync-orders.component";
 import { DeleteOrdersComponent } from "../../components/delete-orders/delete-orders.component";
+import { BlockedNumbersComponent } from "../../components/blocked-numbers/blocked-numbers.component";
+import { AllowedPincodesComponent } from "../../components/allowed-pincodes/allowed-pincodes.component";
 
 export const routing: Routes = [
     { path: '', redirectTo: '', pathMatch: "full" },
@@ -33,6 +35,8 @@ export const routing: Routes = [
     { path: 'orders', component: OrdersComponent },
     { path: 'unsync-orders', component: UnsyncOrdersComponent },
     { path: 'delete-orders', component: DeleteOrdersComponent },
+    { path: 'blocked-numbers', component: BlockedNumbersComponent },
+    { path: 'allowed-pincodes', component: AllowedPincodesComponent },
     { path: 'faqs', component: FaqsAdminComponent },
     { path: 'abandon-checkouts', component: AbandonCheckoutsComponent },
     { path: 'legal-pages', component: LegalPagesComponent },

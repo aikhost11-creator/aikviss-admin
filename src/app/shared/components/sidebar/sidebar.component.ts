@@ -92,6 +92,16 @@ export class SidebarComponent {
           icon: "trash-can",
           url: "/delete-orders"
         },
+        {
+          pagename: "Blocked Numbers",
+          icon: "ban",
+          url: "/blocked-numbers"
+        },
+        {
+          pagename: "Allowed Pincodes",
+          icon: "location-dot",
+          url: "/allowed-pincodes"
+        },
         // {
         //   pagename : "Abandon Checkouts",
         //   icon : "cart-shopping",

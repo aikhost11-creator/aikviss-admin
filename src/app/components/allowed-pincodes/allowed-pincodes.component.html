@@ -1,0 +1,109 @@
+<app-breadcrumb [pageName]="'Allowed Pincodes'" [icon]="'location-dot'" />
+
+<div class="pin-page">
+    <div class="pin-card pin-switch-card">
+        <div>
+            <div class="pin-card-title">is_validate_pincode</div>
+            <div class="pin-help">
+                Off: every pincode can place an order.
+                On: only the pincodes in this list can place an order.
+            </div>
+        </div>
+        <label class="pin-switch">
+            <input type="checkbox" [checked]="validateOn" [disabled]="savingSwitch" (change)="toggleValidate($event)" />
+            <span>{{ validateOn ? 'ON' : 'OFF' }}</span>
+        </label>
+    </div>
+
+    <div class="pin-card">
+        <div class="pin-card-title">{{ editingId ? 'Edit pincode' : 'Add one pincode' }}</div>
+        <div class="pin-form">
+            <div class="pin-field">
+                <label>Pincode</label>
+                <input class="form-control" maxlength="6" placeholder="6-digit pincode"
+                    [(ngModel)]="form.pincode" />
+            </div>
+            <div class="pin-field pin-grow">
+                <label>Note (optional)</label>
+                <input class="form-control" maxlength="255" placeholder="Area or city"
+                    [(ngModel)]="form.note" />
+            </div>
+            <div class="pin-field pin-actions">
+                <label>&nbsp;</label>
+                <div class="pin-btn-row">
+                    <button class="site-btn primary-color" type="button" (click)="save()" [disabled]="saving">
+                        <div class="site-btn-icon"><span><i class="fa-light" [class.fa-pen]="editingId" [class.fa-plus]="!editingId"></i></span></div>
+                        {{ saving ? 'Saving...' : (editingId ? 'Update' : 'Add pincode') }}
+                    </button>
+                    <button *ngIf="editingId" class="site-btn grey-color" type="button" (click)="cancelEdit()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pin-card">
+        <div class="pin-card-head">
+            <div class="pin-card-title">Upload CSV</div>
+            <button class="pin-link" type="button" (click)="downloadSample()">Download sample</button>
+        </div>
+        <div class="pin-help" style="margin-bottom:12px">
+            One pincode per line, or a column named <code>pincode</code>. Upload only adds. It does not delete existing pincodes.
+        </div>
+        <input #csvInput type="file" accept=".csv,text/csv" hidden (change)="onCsv($event)" />
+        <button class="site-btn grey-color" type="button" (click)="pickCsv()" [disabled]="uploading">
+            <div class="site-btn-icon"><span><i class="fa-light fa-file-csv"></i></span></div>
+            {{ uploading ? 'Uploading...' : 'Upload CSV' }}
+        </button>
+    </div>
+
+    <div class="pin-card">
+        <div class="pin-card-head">
+            <div class="pin-card-title">Allowed list <span class="pin-count">{{ totalCount }}</span></div>
+            <div class="pin-search">
+                <input class="form-control" placeholder="Search pincode" [(ngModel)]="searchTxt" (keyup.enter)="search()" />
+                <button class="site-btn primary-color" type="button" (click)="search()">Search</button>
+                <button class="site-btn grey-color" type="button" (click)="clearSearch()" *ngIf="searchTxt">Clear</button>
+            </div>
+        </div>
+
+        <div class="pin-empty" *ngIf="!loading && rows.length === 0">No pincodes yet. With the switch off, all pincodes are still accepted.</div>
+
+        <div class="pin-table-wrap" *ngIf="rows.length">
+            <table class="pin-table">
+                <thead>
+                    <tr>
+                        <th>Pincode</th>
+                        <th>Note</th>
+                        <th>How added</th>
+                        <th>Added</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let row of rows">
+                        <td class="pin-code">{{ row.pincode }}</td>
+                        <td>{{ row.note || '—' }}</td>
+                        <td><span class="pin-tag">{{ row.source }}</span></td>
+                        <td>{{ row.created_at | date:'dd MMM yyyy, h:mm a' }}</td>
+                        <td class="pin-row-actions">
+                            <button type="button" class="pin-icon" title="Edit" (click)="startEdit(row)">
+                                <i class="fa-light fa-pen"></i>
+                            </button>
+                            <button type="button" class="pin-icon danger" title="Delete" (click)="remove(row)">
+                                <i class="fa-light fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pin-pager" *ngIf="totalCount > limit">
+            <span>Showing {{ fromRow }}–{{ toRow }} of {{ totalCount }}</span>
+            <div class="pin-btn-row">
+                <button class="site-btn grey-color" type="button" (click)="prev()" [disabled]="page <= 1">Previous</button>
+                <button class="site-btn grey-color" type="button" (click)="next()" [disabled]="page * limit >= totalCount">Next</button>
+            </div>
+        </div>
+    </div>
+</div>

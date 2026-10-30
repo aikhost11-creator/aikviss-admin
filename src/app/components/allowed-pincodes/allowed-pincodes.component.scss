@@ -1,0 +1,132 @@
+.pin-page { padding-bottom: 40px; }
+
+.pin-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.pin-switch-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    background: #f0fdfa;
+    border-color: #99f6e4;
+}
+
+.pin-card-title { font-weight: 700; font-size: 14px; margin-bottom: 12px; }
+.pin-switch-card .pin-card-title { margin-bottom: 4px; }
+
+.pin-help { font-size: 13px; color: #4b5563; line-height: 1.45; }
+
+.pin-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    input { width: 18px; height: 18px; }
+}
+
+.pin-card-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    .pin-card-title { margin-bottom: 0; }
+}
+
+.pin-count {
+    display: inline-block;
+    margin-left: 6px;
+    background: #f3f4f6;
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 12px;
+}
+
+.pin-form, .pin-search, .pin-btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.pin-field { min-width: 160px; }
+.pin-grow { flex: 1; min-width: 220px; }
+
+.pin-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #374151;
+}
+
+.pin-link {
+    border: 0;
+    background: transparent;
+    color: #0f6b5c;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0;
+}
+
+.pin-table-wrap { overflow-x: auto; }
+
+.pin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    th, td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid #f3f4f6;
+        vertical-align: middle;
+    }
+    th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: #6b7280;
+    }
+}
+
+.pin-code { font-weight: 700; letter-spacing: .04em; }
+
+.pin-tag {
+    background: #f3f4f6;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 12px;
+    text-transform: capitalize;
+}
+
+.pin-row-actions { white-space: nowrap; text-align: right; }
+
+.pin-icon {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    border-radius: 8px;
+    margin-left: 6px;
+    &.danger { color: #b91c1c; }
+}
+
+.pin-empty { color: #6b7280; font-size: 13px; padding: 8px 0 4px; }
+
+.pin-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: #4b5563;
+}

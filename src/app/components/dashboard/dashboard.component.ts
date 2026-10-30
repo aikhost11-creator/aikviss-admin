@@ -14,6 +14,8 @@ export class DashboardComponent {
         { title: 'Categories', desc: 'Organize catalog', icon: 'folder-tree', url: '/categories' },
         { title: 'Unsync Orders', desc: 'Fix shipping sync', icon: 'truck-fast', url: '/unsync-orders' },
         { title: 'Delete Orders', desc: 'Bulk wipe by date', icon: 'trash-can', url: '/delete-orders' },
+        { title: 'Blocked Numbers', desc: 'Stop orders from these phones', icon: 'ban', url: '/blocked-numbers' },
+        { title: 'Allowed Pincodes', desc: 'Limit delivery by pincode', icon: 'location-dot', url: '/allowed-pincodes' },
         { title: 'Site Config', desc: 'Branding & store info', icon: 'gears', url: '/site-configuration' },
         { title: 'Payments', desc: 'Razorpay / PhonePe', icon: 'credit-card', url: '/payment-settings' },
     ];
