@@ -35,7 +35,7 @@
                     <th>Total</th>
                     <th>Payment</th>
                     <th>Status</th>
-                    <th>Shipeaso</th>
+                    <th>Fulfillment</th>
                 </tr>
             </thead>
             <tbody>
@@ -65,10 +65,10 @@
                         </span>
                     </td>
                     <td>
-                        <span class="shipeaso-pending" *ngIf="!o.shipeaso_response">
+                        <span class="shipeaso-pending" *ngIf="!o.shipeaso_response && !o.fulfillment_error">
                             <i class="fa-light fa-clock"></i> Pending
                         </span>
-                        <span class="shipeaso-badge shipeaso-error" *ngIf="o.shipeaso_response">
+                        <span class="shipeaso-badge shipeaso-error" *ngIf="o.shipeaso_response || o.fulfillment_error" [title]="o.fulfillment_error || ''">
                             <i class="fa-light fa-circle-xmark"></i> Failed
                         </span>
                     </td>
@@ -98,7 +98,7 @@
 <div class="no-data-found-main">
     <div class="no-data-found-img"><img src="../../../assets/img/no-data.png" alt="All Synced"></div>
     <div class="no-data-found-ttl">All Orders Synced!</div>
-    <div class="no-data-found-ctx">No pending or failed Shipeaso syncs.</div>
+    <div class="no-data-found-ctx">No pending or failed fulfillment syncs.</div>
 </div>
 }
 
@@ -114,7 +114,7 @@
                 <i class="fa-light fa-rotate-right"></i>
             </div>
             <div>
-                <div class="sync-modal-title">Sync to Shipeaso</div>
+                <div class="sync-modal-title">Sync unsynced orders</div>
                 <div class="sync-modal-sub">
                     @if(!isFetching && !isSyncing && !syncDone) {
                         {{ totalCount }} unsynced · select how many to sync

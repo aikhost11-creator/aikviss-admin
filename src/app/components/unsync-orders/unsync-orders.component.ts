@@ -22,6 +22,8 @@ interface SyncItem {
     _syncStatus: 'pending' | 'syncing' | 'synced' | 'failed' | null;
     _syncMsg: string;
     shipeaso_response?: any;
+    fulfillment_provider?: string;
+    fulfillment_error?: string;
 }
 
 @Component({
@@ -38,6 +40,7 @@ export class UnsyncOrdersComponent implements OnInit, OnDestroy {
     totalCount = 0;
     page  = 1;
     limit = 20;
+    provider = 'shipeaso';
 
     // ── Popup state ───────────────────────────────────────────────────────────
     showPopup       = false;
@@ -73,7 +76,7 @@ export class UnsyncOrdersComponent implements OnInit, OnDestroy {
         this.isLoading = true;
         const url = `${urlConstant.OrderAPI.getUnsyncedOrders}?page=${this.page}&limit=${this.limit}`;
         this.http.get<any>(url).subscribe({
-            next: res => { this.orders = res.data || []; this.totalCount = res.total || 0; this.isLoading = false; },
+            next: res => { this.orders = res.data || []; this.totalCount = res.total || 0; this.provider = res.provider || 'shipeaso'; this.isLoading = false; },
             error: () => { this.isLoading = false; this.sharedService.showAlert(2, 'Failed to load'); }
         });
     }
@@ -148,15 +151,17 @@ export class UnsyncOrdersComponent implements OnInit, OnDestroy {
 
         this.http.post<any>(`${urlConstant.OrderAPI.resyncShipeaso}${item.id}`, {}).subscribe({
             next: res => {
-                const success = this.isShipeasoSuccess(res.data?.shipeaso_response);
+                const success = res.data?.fulfillment_provider === 'shiprocket'
+                    ? Boolean(res.data?.shipment_id)
+                    : this.isShipeasoSuccess(res.data?.shipeaso_response);
                 item._syncStatus = success ? 'synced' : 'failed';
                 item._syncMsg    = success ? 'Synced'  : 'Failed';
                 this.currentIdx++;
                 this.syncTimeout = setTimeout(() => this.syncNext(), 600);
             },
-            error: () => {
+            error: err => {
                 item._syncStatus = 'failed';
-                item._syncMsg    = 'API Error';
+                item._syncMsg    = err?.error?.error || 'API Error';
                 this.currentIdx++;
                 this.syncTimeout = setTimeout(() => this.syncNext(), 600);
             }

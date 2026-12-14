@@ -169,7 +169,7 @@
                     <th>Total</th>
                     <th>Payment</th>
                     <th>Status</th>
-                    <th>Shipeaso</th>
+                    <th>Fulfillment</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -216,6 +216,7 @@
 
                     <td>
                         <select class="order-status-select" [ngClass]="'status-' + order.status"
+                            [disabled]="order.fulfillment_provider === 'shiprocket' && !!order.shipment_id"
                             [(ngModel)]="order.status"
                             (change)="updateStatus(order, order.status)"
                             (click)="$event.stopPropagation()">
@@ -225,7 +226,15 @@
 
                     <!-- Shipeaso -->
                     <td (click)="$event.stopPropagation()">
-                        @if(order.shipeaso_response) {
+                        @if(order.fulfillment_provider === 'shiprocket') {
+                        <div class="shipeaso-cell">
+                            <button type="button" class="shipeaso-btn"
+                                [class.shipeaso-success]="order.shipment_id" [class.shipeaso-error]="order.fulfillment_error"
+                                (click)="viewOrder(order)">
+                                Shiprocket &middot; {{ order.shipping_status || (order.fulfillment_error ? 'Failed' : 'Pending') }}
+                            </button>
+                        </div>
+                        } @else if(order.shipeaso_response) {
                         <div class="shipeaso-cell">
                             <button class="shipeaso-btn" [class.shipeaso-success]="isShipeasoSuccess(order)" [class.shipeaso-error]="!isShipeasoSuccess(order)" (click)="viewShipeaso(order, $event)" [ngbTooltip]="'View Shipeaso Response'">
                                 <i class="fa-light fa-truck-fast"></i>
@@ -435,12 +444,55 @@
             </div>
         </div>
 
+        @if(selectedOrder.fulfillment_provider === 'shiprocket') {
+        <div class="ord-detail-section">
+            <div class="ord-detail-title">Shiprocket</div>
+            <p class="mb-2">{{ selectedOrder.shipping_status || 'Waiting for sync' }}</p>
+            @if(selectedOrder.fulfillment_error) {
+                <p class="text-danger">{{ selectedOrder.fulfillment_error }}</p>
+            }
+            @if(selectedOrder.shipment_id) {
+                <p class="mb-2">Shipment {{ selectedOrder.shipment_id }}<br>
+                    AWB {{ selectedOrder.shipping_awb || 'Pending' }} {{ selectedOrder.shipping_courier }}</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-outline-primary" [disabled]="shippingBusy" (click)="runShippingAction('refresh')">Refresh tracking</button>
+                    @if(!selectedOrder.shipping_awb && selectedOrder.status !== 'cancelled') {
+                        <input class="form-control form-control-sm w-auto" type="number" min="1" aria-label="Courier ID (optional)"
+                            placeholder="Courier ID (optional)" [(ngModel)]="shippingCourierId">
+                        <button class="btn btn-sm btn-outline-primary" [disabled]="shippingBusy" (click)="runShippingAction('assign')">Assign AWB</button>
+                    }
+                    @if(selectedOrder.shipping_awb && selectedOrder.status !== 'cancelled') {
+                        <button class="btn btn-sm btn-outline-primary" [disabled]="shippingBusy || selectedOrder.shipping_pickup_at || selectedOrder.status === 'shipped' || selectedOrder.status === 'delivered'"
+                            (click)="runShippingAction('pickup')">{{ selectedOrder.shipping_pickup_at ? 'Pickup requested' : 'Request pickup' }}</button>
+                        <button class="btn btn-sm btn-outline-primary" [disabled]="shippingBusy" (click)="runShippingAction('label')">Label</button>
+                        <button class="btn btn-sm btn-outline-primary" [disabled]="shippingBusy" (click)="runShippingAction('manifest')">Manifest</button>
+                    }
+                    <button class="btn btn-sm btn-outline-primary" [disabled]="shippingBusy" (click)="runShippingAction('invoice')">Invoice</button>
+                    @if(selectedOrder.status !== 'shipped' && selectedOrder.status !== 'delivered' && selectedOrder.status !== 'cancelled' && selectedOrder.shipping_status_code !== 16) {
+                        <button class="btn btn-sm btn-outline-danger" [disabled]="shippingBusy" (click)="runShippingAction('cancel')">Request cancellation</button>
+                    }
+                </div>
+                <a *ngIf="shippingDocumentUrl" class="d-inline-block mt-2" [href]="shippingDocumentUrl" target="_blank"
+                    rel="noopener noreferrer">Open {{ shippingDocumentLabel }}</a>
+            } @else {
+                <label class="form-label" for="shipment-billing-email">Billing email</label>
+                <div class="input-group input-group-sm mb-2">
+                    <input id="shipment-billing-email" type="email" class="form-control" [(ngModel)]="shippingEmail">
+                    <button class="btn btn-outline-secondary" [disabled]="shippingBusy" (click)="saveBillingEmail()">Save email</button>
+                </div>
+                <button class="btn btn-sm btn-outline-primary" [disabled]="resyncingId === selectedOrder.id"
+                    (click)="resyncShipeaso(selectedOrder, $event)">Retry sync</button>
+            }
+        </div>
+        }
+
         <!-- Update Status -->
         <div class="ord-detail-section">
             <div class="ord-detail-title">Update Order Status</div>
             <div class="ord-status-btns">
                 @for(s of statusOptions; track s) {
                 <button class="ord-status-btn"
+                    [disabled]="selectedOrder.fulfillment_provider === 'shiprocket' && !!selectedOrder.shipment_id"
                     [class.active]="selectedOrder.status === s"
                     [ngClass]="'ord-s-' + s"
                     (click)="updateStatus(selectedOrder, s)">

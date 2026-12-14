@@ -81,6 +81,10 @@ export function rebuildUrlConstant() {
     CustomerAddressAPI: {
       getByCustomerId: environment.APIUrl + 'customer-address/admin/',
     },
+    FulfillmentAPI: {
+      settings: environment.APIUrl + 'fulfillment/settings',
+      orders: environment.APIUrl + 'fulfillment/orders/',
+    },
     PaymentSettingsAPI: {
       getAdmin: environment.APIUrl + 'payment-settings/admin',
       update: environment.APIUrl + 'payment-settings/update',

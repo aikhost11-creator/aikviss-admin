@@ -89,6 +89,63 @@ export class OrdersComponent implements OnInit {
     closeShipeaso() { this.shipeasoOrder = null; }
 
     resyncingId: number | null = null;
+    shippingBusy = false;
+    shippingCourierId: number | null = null;
+    shippingEmail = '';
+    shippingDocumentUrl = '';
+    shippingDocumentLabel = '';
+
+    private applyShippingOrder(data: any) {
+        if (!data?.id) return;
+        const index = this.orders.findIndex(order => order.id === data.id);
+        if (index >= 0) this.orders[index] = { ...this.orders[index], ...data };
+        if (this.selectedOrder?.id === data.id) this.selectedOrder = { ...this.selectedOrder, ...data };
+        if (this.shipeasoOrder?.id === data.id) this.shipeasoOrder = { ...this.shipeasoOrder, ...data };
+    }
+
+    saveBillingEmail() {
+        if (this.shippingBusy || !this.selectedOrder) return;
+        this.shippingBusy = true;
+        this.http.put<any>(urlConstant.FulfillmentAPI.orders + this.selectedOrder.id + '/billing-email', {
+            email: this.shippingEmail,
+        }).subscribe({
+            next: res => {
+                this.shippingBusy = false;
+                this.applyShippingOrder(res.data);
+                this.sharedService.showAlert(1, 'Billing email saved.');
+            },
+            error: err => {
+                this.shippingBusy = false;
+                this.sharedService.showAlert(2, err?.error?.error || 'Could not save billing email.');
+            },
+        });
+    }
+
+    runShippingAction(action: string) {
+        if (this.shippingBusy || !this.selectedOrder) return;
+        if (action === 'pickup' && !confirm('Schedule courier pickup for this shipment?')) return;
+        if (action === 'cancel' && !confirm('Request cancellation for this Shiprocket order?')) return;
+        this.shippingBusy = true;
+        this.shippingDocumentUrl = '';
+        this.http.post<any>(urlConstant.FulfillmentAPI.orders + this.selectedOrder.id + '/' + action, {
+            courierId: this.shippingCourierId,
+        }).subscribe({
+            next: res => {
+                this.shippingBusy = false;
+                this.applyShippingOrder(res.data);
+                if (res.url) {
+                    this.shippingDocumentUrl = res.url;
+                    this.shippingDocumentLabel = action;
+                }
+                this.sharedService.showAlert(1, action === 'cancel' ? 'Cancellation request sent.' : 'Shiprocket updated.');
+                this.loadOrders();
+            },
+            error: err => {
+                this.shippingBusy = false;
+                this.sharedService.showAlert(2, err?.error?.error || 'Shiprocket action failed.');
+            },
+        });
+    }
 
     resyncShipeaso(order: any, e: Event) {
         e.stopPropagation();
@@ -96,13 +153,16 @@ export class OrdersComponent implements OnInit {
         this.http.post<any>(`${urlConstant.OrderAPI.resyncShipeaso}${order.id}`, {}).subscribe({
             next: res => {
                 this.resyncingId = null;
-                // Update the order in list
-                const idx = this.orders.findIndex(o => o.id === order.id);
-                if (idx > -1) this.orders[idx] = { ...this.orders[idx], shipeaso_response: res.data?.shipeaso_response };
-                if (this.shipeasoOrder?.id === order.id) this.shipeasoOrder = { ...this.shipeasoOrder, shipeaso_response: res.data?.shipeaso_response };
-                this.sharedService.showAlert(1, 'Shipeaso sync attempted');
+                this.applyShippingOrder(res.data);
+                const shiprocket = res.data?.fulfillment_provider === 'shiprocket';
+                const success = shiprocket ? !!res.data?.shipment_id : this.isShipeasoSuccess(res.data);
+                this.sharedService.showAlert(success ? 1 : 2, success ? 'Order synced.' : 'Sync failed. Check order details.');
             },
-            error: () => { this.resyncingId = null; this.sharedService.showAlert(2, 'Resync failed'); }
+            error: err => {
+                this.resyncingId = null;
+                this.sharedService.showAlert(2, err?.error?.error || 'Order sync failed.');
+                this.loadOrders();
+            }
         });
     }
 
@@ -188,6 +248,9 @@ export class OrdersComponent implements OnInit {
     }
 
     viewOrder(order: any): void {
+        this.shippingEmail = order.guestEmail || order.email || '';
+        this.shippingCourierId = null;
+        this.shippingDocumentUrl = '';
         this.selectedOrder = { ...order };
         this.selectedOrder._items   = this.parseJSON(order.items, []);
         this.selectedOrder._address = this.parseJSON(order.deliveryAddress, null);

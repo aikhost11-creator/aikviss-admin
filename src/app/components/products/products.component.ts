@@ -1,3 +1,4 @@
+import { urlConstant } from '../../shared/constant/urlConst';
 import { Component, OnInit, ViewChild, ElementRef, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { SharedService } from '../../shared/services/shared.service';
@@ -42,8 +43,22 @@ export class ProductsComponent implements OnInit {
     editingReview: any = null;          // review being edited
     reviewForm = this.emptyForm();
 
+    reviewPhotos: { url: string; file?: File }[] = [];
+    reviewPhotoUrl = '';
+    reviewSaving = false;
+
+    photosForReview(review: any): string[] {
+        return review.reviewImages ?? (review.reviewImage ? [review.reviewImage] : []);
+    }
+
+    reviewPhotoSource(url: string): string {
+        return url.startsWith('/api/product/review-media/')
+            ? new URL(url, urlConstant.ProductAPI.getProductReviews).href
+            : url;
+    }
+
     private emptyForm() {
-        return { reviewerName: '', rating: 5, title: '', body: '', reviewImage: '' };
+        return { reviewerName: '', rating: 5, title: '', body: '' };
     }
 
     constructor(
@@ -195,12 +210,14 @@ export class ProductsComponent implements OnInit {
 
     // ── Reviews Modal ──────────────────────────────────────────────────────
     openReviews(product: any) {
+        this.cancelForm();
         this.reviewProduct = product;
         this.reviewList = [];
         this.reviewForm = this.emptyForm();
         this.reviewEditMode = false;
         this.editingReview = null;
         this.reviewModalRef = this.modalService.open(this.reviewModalTpl, { size: 'lg', centered: true, scrollable: true });
+        this.reviewModalRef.hidden.subscribe(() => this.cancelForm());
         this.loadReviews();
     }
 
@@ -213,35 +230,63 @@ export class ProductsComponent implements OnInit {
     }
 
     startAdd() {
-        this.reviewEditMode = false;
-        this.editingReview = null;
-        this.reviewForm = this.emptyForm();
+        this.cancelForm();
     }
 
     startEdit(r: any) {
+        this.cancelForm();
+        this.reviewPhotos = this.photosForReview(r).map(url => ({ url }));
         this.reviewEditMode = true;
         this.editingReview = r;
         this.reviewForm = {
             reviewerName: r.reviewerName || '',
             rating: r.rating || 5,
             title: r.title || '',
-            body: r.body || '',
-            reviewImage: r.reviewImage || ''
+            body: r.body || ''
         };
     }
 
     cancelForm() {
+        this.reviewPhotos.forEach(photo => { if (photo.file) URL.revokeObjectURL(photo.url); });
+        this.reviewPhotos = [];
+        this.reviewPhotoUrl = '';
         this.reviewEditMode = false;
         this.editingReview = null;
         this.reviewForm = this.emptyForm();
     }
 
-    async uploadReviewImage() {
-        const result = await this.sharedservice.UploadFile('reviews', null, 'image');
-        if (result?.url) this.reviewForm.reviewImage = result.url;
+    selectReviewPhotos(event: Event) {
+        const input = event.target as HTMLInputElement;
+        const files = Array.from(input.files ?? []);
+        input.value = '';
+        if (files.length + this.reviewPhotos.length > 5) {
+            this.sharedservice.showAlert(2, 'You can attach up to 5 photos.');
+            return;
+        }
+        if (files.some(file => !/^(image\/(jpeg|png|webp))$/.test(file.type) || file.size > 4 * 1024 * 1024)) {
+            this.sharedservice.showAlert(2, 'Choose JPG, PNG or WebP photos up to 4 MB each.');
+            return;
+        }
+        this.reviewPhotos.push(...files.map(file => ({ file, url: URL.createObjectURL(file) })));
+    }
+
+    addReviewPhotoUrl() {
+        const url = this.reviewPhotoUrl.trim();
+        if (!/^https?:\/\//i.test(url) || url.length > 500) {
+            this.sharedservice.showAlert(2, 'Enter a valid image URL.');
+            return;
+        }
+        this.reviewPhotos.push({ url });
+        this.reviewPhotoUrl = '';
+    }
+
+    removeReviewPhoto(index: number) {
+        const [photo] = this.reviewPhotos.splice(index, 1);
+        if (photo.file) URL.revokeObjectURL(photo.url);
     }
 
     saveReview() {
+        if (this.reviewSaving) return;
         if (!this.reviewForm.reviewerName?.trim()) {
             this.sharedservice.showAlert(2, 'Customer name is required');
             return;
@@ -250,26 +295,31 @@ export class ProductsComponent implements OnInit {
             this.sharedservice.showAlert(2, 'Please select a rating (1-5)');
             return;
         }
-        const payload = {
-            reviewerName: this.reviewForm.reviewerName.trim(),
-            rating: Number(this.reviewForm.rating),
-            title: this.reviewForm.title?.trim() || '',
-            body: this.reviewForm.body?.trim() || '',
-            reviewImage: this.reviewForm.reviewImage?.trim() || null,
-            productId: this.reviewProduct.id
-        };
-
-        if (this.reviewEditMode && this.editingReview) {
-            this.productsService.adminUpdateReview(this.editingReview.id, payload).subscribe(
-                () => { this.sharedservice.showAlert(1, 'Review updated!'); this.cancelForm(); this.loadReviews(); this.getDataList(); },
-                (err) => this.sharedservice.showAlert(2, err?.error?.error || 'Update failed')
-            );
-        } else {
-            this.productsService.adminAddReview(this.reviewProduct.id, payload).subscribe(
-                () => { this.sharedservice.showAlert(1, 'Review added!'); this.cancelForm(); this.loadReviews(); this.getDataList(); },
-                (err) => this.sharedservice.showAlert(2, err?.error?.error || 'Could not add review')
-            );
+        const payload = new FormData();
+        Object.entries(this.reviewForm).forEach(([key, value]) => payload.append(key, String(value)));
+        payload.append('reviewImages', JSON.stringify(this.reviewPhotos.filter(photo => !photo.file).map(photo => photo.url)));
+        for (const photo of this.reviewPhotos) {
+            if (photo.file) payload.append('photos', photo.file);
         }
+
+        const editingId = this.editingReview?.id;
+        const request = editingId
+            ? this.productsService.adminUpdateReview(editingId, payload)
+            : this.productsService.adminAddReview(this.reviewProduct.id, payload);
+        this.reviewSaving = true;
+        request.subscribe({
+            next: () => {
+                this.reviewSaving = false;
+                this.sharedservice.showAlert(1, editingId ? 'Review updated!' : 'Review added!');
+                this.cancelForm();
+                this.loadReviews();
+                this.getDataList();
+            },
+            error: err => {
+                this.reviewSaving = false;
+                this.sharedservice.showAlert(2, err?.error?.error || 'Could not save review. Please try again.');
+            }
+        });
     }
 
     deleteReview(reviewId: number) {

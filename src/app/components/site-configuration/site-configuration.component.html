@@ -88,3 +88,60 @@
     <app-box-view-skeleton></app-box-view-skeleton>
     <app-box-view-skeleton></app-box-view-skeleton>
 }
+
+<section class="mt-4 card p-3" *ngIf="shipping">
+    <h2 class="h5 mb-3">Shipping provider</h2>
+    <label class="form-label" for="shipping-provider">Provider for new orders</label>
+    <select id="shipping-provider" class="form-select mb-3" [(ngModel)]="shipping.provider" [disabled]="shippingSaving">
+        <option value="shipeaso">Shipeaso</option>
+        <option value="shiprocket">Shiprocket</option>
+    </select>
+    <fieldset *ngIf="shipping.provider === 'shiprocket'" [disabled]="shippingSaving">
+        <div class="row g-3">
+            <label class="col-md-6">API user email
+                <input class="form-control" type="email" autocomplete="off" [(ngModel)]="shipping.email">
+            </label>
+            <label class="col-md-6">API password
+                <input class="form-control" type="password" autocomplete="new-password" [(ngModel)]="shipping.password"
+                    [placeholder]="shipping.connected ? 'Leave blank to keep saved password' : ''">
+            </label>
+            <label class="col-md-6">Pickup location nickname
+                <input class="form-control" [(ngModel)]="shipping.pickup">
+            </label>
+            <label class="col-md-6">Custom channel ID (optional)
+                <input class="form-control" type="number" min="1" [(ngModel)]="shipping.channelId">
+            </label>
+            <label class="col-6 col-md-3">Packed length (cm)
+                <input class="form-control" type="number" min="0.51" step="0.01" [(ngModel)]="shipping.length">
+            </label>
+            <label class="col-6 col-md-3">Packed breadth (cm)
+                <input class="form-control" type="number" min="0.51" step="0.01" [(ngModel)]="shipping.breadth">
+            </label>
+            <label class="col-6 col-md-3">Packed height (cm)
+                <input class="form-control" type="number" min="0.51" step="0.01" [(ngModel)]="shipping.height">
+            </label>
+            <label class="col-6 col-md-3">Packed weight (kg)
+                <input class="form-control" type="number" min="0.001" step="0.001" [(ngModel)]="shipping.weight">
+            </label>
+            <label class="col-12">Webhook URL
+                <input class="form-control" readonly [value]="shipping.webhookUrl">
+            </label>
+            <div class="col-12">
+                <label class="form-label" for="shipping-hook-token">Webhook security token</label>
+                <div class="input-group">
+                    <input id="shipping-hook-token" class="form-control" type="password" autocomplete="new-password"
+                        [(ngModel)]="webhookToken" [placeholder]="shipping.webhookConfigured ? 'Leave blank to keep saved token' : ''">
+                    <button class="btn btn-outline-secondary" type="button" (click)="generateWebhookToken()">Generate</button>
+                    <button class="btn btn-outline-secondary" type="button" [disabled]="!webhookToken"
+                        (click)="copyWebhookToken()">Copy token</button>
+                </div>
+                <small class="text-muted">In Shiprocket, open Settings &rarr; API &rarr; Webhooks and add this URL and the same token.</small>
+            </div>
+        </div>
+    </fieldset>
+    <p *ngIf="shippingError" class="text-danger mt-3 mb-0" role="alert">{{ shippingError }}</p>
+    <p *ngIf="shippingNotice" class="text-success mt-3 mb-0" role="status">{{ shippingNotice }}</p>
+    <button class="btn btn-primary align-self-start mt-3" type="button" [disabled]="shippingSaving" (click)="saveShipping()">
+        {{ shippingSaving ? 'Verifying...' : shipping.provider === 'shiprocket' ? 'Verify and activate' : 'Save provider' }}
+    </button>
+</section>
