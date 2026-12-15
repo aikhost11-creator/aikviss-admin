@@ -112,7 +112,7 @@ export class OrdersComponent implements OnInit {
             next: res => {
                 this.shippingBusy = false;
                 this.applyShippingOrder(res.data);
-                this.sharedService.showAlert(1, 'Billing email saved.');
+                this.syncOrder(res.data, new Event('sync'));
             },
             error: err => {
                 this.shippingBusy = false;
@@ -162,6 +162,9 @@ export class OrdersComponent implements OnInit {
             error: err => {
                 this.resyncingId = null;
                 this.sharedService.showAlert(2, err?.error?.error || 'Order sync failed.');
+                if (this.selectedOrder?.id === order.id) {
+                    this.selectedOrder.fulfillment_error = err?.error?.error || 'Order sync failed.';
+                }
                 this.loadOrders();
             }
         });

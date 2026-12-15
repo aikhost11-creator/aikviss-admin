@@ -215,13 +215,16 @@
                     </td>
 
                     <td>
+                        @if(order.fulfillment_provider === 'shiprocket') {
+                            <span class="order-status-select" [ngClass]="'status-' + order.status">{{ order.shipping_status || (order.status | titlecase) }}</span>
+                        } @else {
                         <select class="order-status-select" [ngClass]="'status-' + order.status"
-                            [disabled]="order.fulfillment_provider === 'shiprocket' && !!order.shipment_id"
                             [(ngModel)]="order.status"
                             (change)="updateStatus(order, order.status)"
                             (click)="$event.stopPropagation()">
                             <option *ngFor="let s of statusOptions" [value]="s">{{ s | titlecase }}</option>
                         </select>
+                        }
                     </td>
 
                     <!-- Shipeaso -->
@@ -484,7 +487,7 @@
                 <label class="form-label" for="shipment-billing-email">Billing email</label>
                 <div class="input-group input-group-sm mb-2">
                     <input id="shipment-billing-email" type="email" class="form-control" [(ngModel)]="shippingEmail">
-                    <button class="btn btn-outline-secondary" [disabled]="shippingBusy" (click)="saveBillingEmail()">Save email</button>
+                    <button class="btn btn-outline-secondary" [disabled]="shippingBusy || resyncingId !== null || !shippingEmail.trim()" (click)="saveBillingEmail()">Save and sync</button>
                 </div>
                 <button class="btn btn-sm btn-outline-primary" [disabled]="resyncingId === selectedOrder.id"
                     (click)="syncOrder(selectedOrder, $event)">Retry sync</button>
@@ -492,13 +495,13 @@
         </div>
         }
 
+        @if(selectedOrder.fulfillment_provider !== 'shiprocket') {
         <!-- Update Status -->
         <div class="ord-detail-section">
             <div class="ord-detail-title">Update Order Status</div>
             <div class="ord-status-btns">
                 @for(s of statusOptions; track s) {
                 <button class="ord-status-btn"
-                    [disabled]="selectedOrder.fulfillment_provider === 'shiprocket' && !!selectedOrder.shipment_id"
                     [class.active]="selectedOrder.status === s"
                     [ngClass]="'ord-s-' + s"
                     (click)="updateStatus(selectedOrder, s)">
@@ -508,6 +511,7 @@
                 }
             </div>
         </div>
+        }
 
     </div>
 
