@@ -233,6 +233,12 @@
                                 (click)="viewOrder(order)">
                                 Shiprocket &middot; {{ order.shipping_status || (order.fulfillment_error ? 'Failed' : 'Pending') }}
                             </button>
+                            @if(!order.shipment_id) {
+                                <button type="button" class="shipeaso-retry-btn" [ngbTooltip]="'Sync to Shiprocket'"
+                                    aria-label="Sync to Shiprocket" (click)="syncOrder(order, $event)" [disabled]="resyncingId !== null">
+                                    <i [class]="resyncingId === order.id ? 'fa-light fa-spinner-third fa-spin' : 'fa-light fa-rotate-right'"></i>
+                                </button>
+                            }
                         </div>
                         } @else if(order.shipeaso_response) {
                         <div class="shipeaso-cell">
@@ -241,7 +247,7 @@
                                 <span>{{ isShipeasoSuccess(order) ? 'Added' : 'Failed' }}</span>
                             </button>
                             @if(!isShipeasoSuccess(order)) {
-                            <button class="shipeaso-retry-btn" [ngbTooltip]="'Retry Sync'" (click)="resyncShipeaso(order, $event)" [disabled]="resyncingId === order.id">
+                            <button class="shipeaso-retry-btn" [ngbTooltip]="'Retry Sync'" (click)="syncOrder(order, $event)" [disabled]="resyncingId === order.id">
                                 <i [class]="resyncingId === order.id ? 'fa-light fa-spinner-third fa-spin' : 'fa-light fa-rotate-right'"></i>
                             </button>
                             }
@@ -251,7 +257,7 @@
                             <span class="shipeaso-pending">
                                 <i class="fa-light fa-clock"></i> Pending
                             </span>
-                            <button class="shipeaso-retry-btn" [ngbTooltip]="'Sync Now'" (click)="resyncShipeaso(order, $event)" [disabled]="resyncingId === order.id">
+                            <button class="shipeaso-retry-btn" [ngbTooltip]="'Sync Now'" (click)="syncOrder(order, $event)" [disabled]="resyncingId === order.id">
                                 <i [class]="resyncingId === order.id ? 'fa-light fa-spinner-third fa-spin' : 'fa-light fa-rotate-right'"></i>
                             </button>
                         </div>
@@ -481,7 +487,7 @@
                     <button class="btn btn-outline-secondary" [disabled]="shippingBusy" (click)="saveBillingEmail()">Save email</button>
                 </div>
                 <button class="btn btn-sm btn-outline-primary" [disabled]="resyncingId === selectedOrder.id"
-                    (click)="resyncShipeaso(selectedOrder, $event)">Retry sync</button>
+                    (click)="syncOrder(selectedOrder, $event)">Retry sync</button>
             }
         </div>
         }
@@ -625,9 +631,9 @@
     </div>
 
     <div class="popup-footer">
-        <button type="button" class="site-btn primary-color" (click)="resyncShipeaso(shipeasoOrder, $event)" [disabled]="resyncingId === shipeasoOrder.id">
+        <button type="button" class="site-btn primary-color" (click)="syncOrder(shipeasoOrder, $event)" [disabled]="resyncingId === shipeasoOrder.id">
             <div class="site-btn-icon"><span><i [class]="resyncingId === shipeasoOrder.id ? 'fa-light fa-spinner-third fa-spin' : 'fa-light fa-rotate-right'"></i></span></div>
-            {{ resyncingId === shipeasoOrder.id ? 'Syncing...' : 'Resync to Shipeaso' }}
+            {{ resyncingId === shipeasoOrder.id ? 'Syncing...' : 'Retry order sync' }}
         </button>
         <button type="button" class="site-btn grey-color" (click)="closeShipeaso()">
             <span class="site-btn-icon"><i class="fa-light fa-xmark"></i></span> Close

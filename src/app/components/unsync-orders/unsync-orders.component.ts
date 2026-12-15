@@ -155,7 +155,7 @@ export class UnsyncOrdersComponent implements OnInit, OnDestroy {
                     ? Boolean(res.data?.shipment_id)
                     : this.isShipeasoSuccess(res.data?.shipeaso_response);
                 item._syncStatus = success ? 'synced' : 'failed';
-                item._syncMsg    = success ? 'Synced'  : 'Failed';
+                item._syncMsg = success ? (res.data?.fulfillment_provider === 'shiprocket' ? 'Synced to Shiprocket' : 'Synced to Shipeaso') : 'Failed';
                 this.currentIdx++;
                 this.syncTimeout = setTimeout(() => this.syncNext(), 600);
             },

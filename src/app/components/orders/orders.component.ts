@@ -147,8 +147,9 @@ export class OrdersComponent implements OnInit {
         });
     }
 
-    resyncShipeaso(order: any, e: Event) {
+    syncOrder(order: any, e: Event) {
         e.stopPropagation();
+        if (this.resyncingId !== null) return;
         this.resyncingId = order.id;
         this.http.post<any>(`${urlConstant.OrderAPI.resyncShipeaso}${order.id}`, {}).subscribe({
             next: res => {
@@ -156,7 +157,7 @@ export class OrdersComponent implements OnInit {
                 this.applyShippingOrder(res.data);
                 const shiprocket = res.data?.fulfillment_provider === 'shiprocket';
                 const success = shiprocket ? !!res.data?.shipment_id : this.isShipeasoSuccess(res.data);
-                this.sharedService.showAlert(success ? 1 : 2, success ? 'Order synced.' : 'Sync failed. Check order details.');
+                this.sharedService.showAlert(success ? 1 : 2, success ? (shiprocket ? 'Order synced to Shiprocket.' : 'Order synced to Shipeaso.') : 'Sync failed. Check order details.');
             },
             error: err => {
                 this.resyncingId = null;
