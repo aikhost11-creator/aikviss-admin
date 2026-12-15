@@ -23,6 +23,8 @@ export class ProductReqModel {
     promoReel: string = '';
     galleryMedia: GalleryMedia[] = [];
     sizeGuideImage: string = '';
+    shippingPackage: { length: number | null; breadth: number | null; height: number | null; weight: number | null }
+        = { length: null, breadth: null, height: null, weight: null };
     isActive: boolean = true;
     isFeatured: boolean = false;
     sortOrder: number = 0;

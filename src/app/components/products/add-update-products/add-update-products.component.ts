@@ -4,6 +4,7 @@ import { SharedService } from '../../../shared/services/shared.service';
 import { ProductsService } from '../products.service';
 import { CategoriesService } from '../../categories/categories.service';
 import { ProductReqModel } from '../products.model';
+import { urlConstant } from '../../../shared/constant/urlConst';
 import { EditorConfig, ST_BUTTONS } from 'ngx-simple-text-editor';
 
 @Component({
@@ -20,6 +21,7 @@ export class AddUpdateProductsComponent implements OnInit {
     isSubmitting = false;
 
     model = new ProductReqModel();
+    readonly showShippingPackage = urlConstant.FulfillmentAPI.settings.startsWith('https://api.crazything.store/');
 
     allCategories: any[] = [];
 
@@ -93,6 +95,7 @@ export class AddUpdateProductsComponent implements OnInit {
                 this.model.sizeGuideImage     = d.sizeGuideImage || '';
                 this.model.isActive           = !!d.isActive;
                 this.model.isFeatured         = !!d.isFeatured;
+                if (d.shippingPackage) this.model.shippingPackage = { ...d.shippingPackage };
                 this.model.sortOrder          = d.sortOrder || 0;
                 this.isPageLoading = false;
             },
@@ -227,6 +230,13 @@ export class AddUpdateProductsComponent implements OnInit {
         if (!this.model.name?.trim())                    err += 'Product name is required.<br/>';
         if (!this.model.price || this.model.price <= 0)  err += 'Price must be greater than 0.<br/>';
         if (this.model.salePrice && this.model.salePrice >= this.model.price) err += 'Sale price must be less than original price.<br/>';
+        const { length, breadth, height, weight } = this.model.shippingPackage;
+        const measurements = [length, breadth, height, weight];
+        if (this.showShippingPackage && measurements.some(value => value != null) &&
+            measurements.some((value, index) => value == null || !Number.isFinite(value) ||
+                value <= (index === 3 ? 0 : 0.5) || value > 999)) {
+            err += 'Enter all four packed measurements. Each dimension must exceed 0.5 cm and weight must be positive.<br/>';
+        }
         if (err) { this.sharedservice.showAlert(2, err); return; }
 
         this.model.name = this.model.name.trim();

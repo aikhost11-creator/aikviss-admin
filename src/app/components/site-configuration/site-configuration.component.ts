@@ -14,6 +14,7 @@ export class SiteConfigurationComponent {
   isDataLoaded : boolean = false;
   shipping: any = null;
   shippingSaving = false;
+  readonly crazyThings = urlConstant.SiteConfigAPI.getSiteConfig.startsWith('https://api.crazything.store/');
   shippingError = '';
   shippingNotice = '';
   webhookToken = '';
@@ -91,11 +92,16 @@ export class SiteConfigurationComponent {
   }
   
   updateSiteConfig(){
+    const pixelId = String(this.siteConfig.metaPixelId || '').trim();
+    if (this.crazyThings && pixelId && !/^\d{10,25}$/.test(pixelId)) {
+      this.sharedservice.showAlert(2, 'Enter the numeric Meta Pixel ID from Events Manager.');
+      return;
+    }
     const payload = {
       currency:        this.siteConfig.currency,
       deliveryCharge:  this.siteConfig.deliveryCharge,
       primaryColor:    this.siteConfig.primaryColor,
-      metaPixelId:     this.siteConfig.metaPixelId,
+      metaPixelId:     pixelId,
       metaAccessToken: this.siteConfig.metaAccessToken,
       buyNowText:      this.siteConfig.buyNowText,
       buyNowSubtext:   this.siteConfig.buyNowSubtext,

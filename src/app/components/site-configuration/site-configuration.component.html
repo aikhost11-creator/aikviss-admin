@@ -47,12 +47,13 @@
                         <i class="fa-brands fa-meta" style="color:#0866ff;margin-right:5px"></i>
                         Meta Pixel ID
                     </label>
-                    <input class="form-control" type="text" placeholder="e.g. 1234567890123456"
+                    <input class="form-control" type="text" inputmode="numeric" placeholder="e.g. 1234567890123456"
                         [(ngModel)]="siteConfig.metaPixelId" />
+                    <small *ngIf="crazyThings" class="text-muted">Enter the numeric Pixel ID from Meta Events Manager.</small>
                 </div>
             </div>
 
-            <div class="col-12 mb-2">
+            <div class="col-12 mb-2" *ngIf="!crazyThings">
                 <div class="form-inp-main">
                     <label class="form-label">
                         <i class="fa-brands fa-meta" style="color:#0866ff;margin-right:5px"></i>
@@ -111,18 +112,7 @@
             <label class="col-md-6">Custom channel ID (optional)
                 <input class="form-control" type="number" min="1" [(ngModel)]="shipping.channelId">
             </label>
-            <label class="col-6 col-md-3">Packed length (cm)
-                <input class="form-control" type="number" min="0.51" step="0.01" [(ngModel)]="shipping.length">
-            </label>
-            <label class="col-6 col-md-3">Packed breadth (cm)
-                <input class="form-control" type="number" min="0.51" step="0.01" [(ngModel)]="shipping.breadth">
-            </label>
-            <label class="col-6 col-md-3">Packed height (cm)
-                <input class="form-control" type="number" min="0.51" step="0.01" [(ngModel)]="shipping.height">
-            </label>
-            <label class="col-6 col-md-3">Packed weight (kg)
-                <input class="form-control" type="number" min="0.001" step="0.001" [(ngModel)]="shipping.weight">
-            </label>
+            <p class="col-12 mb-0 text-muted">Set packed dimensions and weight under Products &rarr; Shipping package for each product.</p>
             <label class="col-12">Webhook URL
                 <input class="form-control" readonly [value]="shipping.webhookUrl">
             </label>
